@@ -2,61 +2,68 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Ivaniya | Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
+        .loading-spinner { border-top-color: #3b82f6; animation: spinner 0.6s linear infinite; }
+        @keyframes spinner { to { transform: rotate(360deg); } }
+        /* Smooth scrolling for inventory */
+        #adminProductList { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
     </style>
 </head>
-<body class="bg-gray-50 font-sans min-h-screen">
-<div id="adminAuth" class="fixed inset-0 z-[200] bg-slate-900 flex items-center justify-center px-4">
-    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md text-center">
-        <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+<body class="bg-gray-50 font-sans min-h-screen text-slate-900">
+
+<div id="adminAuth" class="fixed inset-0 z-[200] bg-slate-900 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white p-6 md:p-10 rounded-[2.5rem] shadow-2xl w-full max-w-[400px] text-center transform transition-all">
+        <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl md:text-3xl">
             <i class="fas fa-lock"></i>
         </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-2">Admin Access</h2>
-        <p class="text-gray-500 mb-6 text-sm">Please enter your secret password to manage inventory.</p>
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">Admin Access</h2>
+        <p class="text-gray-500 mb-6 text-xs md:text-sm px-4">Enter your secret password to manage Ivaniya inventory.</p>
         
-        <input type="password" id="adminPass" placeholder="Enter Password" 
-               class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none mb-4 text-center text-xl tracking-widest">
+        <input type="password" id="adminPass" placeholder="••••••••" 
+               class="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-blue-500 focus:bg-white outline-none mb-4 text-center text-xl tracking-widest transition-all">
         
         <button onclick="checkAdminAuth()" 
-                class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all active:scale-95 shadow-lg shadow-blue-100">
-            Login Now
+                class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 active:scale-95 transition-all shadow-lg shadow-blue-200">
+            Login to Dashboard
         </button>
-        <p id="errorMsg" class="text-red-500 mt-4 text-sm hidden">Invalid Password! Try again.</p>
+        <p id="errorMsg" class="text-red-500 mt-4 text-xs font-semibold hidden">Wrong Password! Try again.</p>
     </div>
 </div>
-    <nav class="bg-blue-600 text-white shadow-lg p-4 mb-8">
-        <div class="max-w-4xl mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold flex items-center gap-2">
-                <i class="fas fa-user-shield"></i> Inventory Management
-            </h1>
-            <a href="index.html" class="bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-lg text-sm transition">
-                <i class="fas fa-eye"></i> View Site
-            </a>
-        </div>
-    </nav>
 
-    <div class="max-w-4xl mx-auto px-6 pb-20">
-        
-        <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
-                <i class="fas fa-plus-circle text-blue-600"></i> Add New Product
+<nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-[100]">
+    <div class="max-w-5xl mx-auto px-4 py-3 md:py-4 flex justify-between items-center">
+        <h1 class="text-lg md:text-xl font-bold flex items-center gap-2">
+            <i class="fas fa-user-shield"></i> <span class="hidden xs:block">Inventory</span>
+        </h1>
+        <a href="index.html" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold backdrop-blur transition-all flex items-center gap-2">
+            <i class="fas fa-external-link-alt"></i> View Site
+        </a>
+    </div>
+</nav>
+
+<main class="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100">
+            <h2 class="text-xl md:text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+                <i class="fas fa-plus-circle text-blue-600"></i> New Entry
             </h2>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Product Name</label>
-                    <input id="pName" type="text" placeholder="E.g. Paracetamol 500mg" 
-                           class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+            <div class="grid grid-cols-2 gap-4 md:gap-6">
+                <div class="col-span-2 md:col-span-1 space-y-1">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider ml-1">Product Name</label>
+                    <input id="pName" type="text" placeholder="E.g. Paracetamol" 
+                           class="w-full p-3.5 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
                 </div>
 
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Label/Badge</label>
-                    <select id="pBadge" class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                <div class="col-span-2 md:col-span-1 space-y-1">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider ml-1">Label/Badge</label>
+                    <select id="pBadge" class="w-full p-3.5 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
                         <option value="Essential">Essential</option>
                         <option value="Top Rated">Top Rated</option>
                         <option value="Limited Stock">Limited Stock</option>
@@ -64,71 +71,76 @@
                     </select>
                 </div>
 
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Price ($)</label>
-                    <input id="pPrice" type="number" placeholder="0.00" 
-                           class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                <div class="col-span-1 space-y-1">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider ml-1">Price (₹)</label>
+                    <input id="pPrice" type="number" placeholder="0" 
+                           class="w-full p-3.5 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
                 </div>
 
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Rating (1 to 5)</label>
-                    <input id="pRating" type="number" step="0.1" placeholder="4.5" 
-                           class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                <div class="col-span-1 space-y-1">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider ml-1">Rating</label>
+                    <input id="pRating" type="number" step="0.1" value="4.5" 
+                           class="w-full p-3.5 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
                 </div>
 
-                <div class="space-y-1 col-span-2">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Image URL (Direct link)</label>
-                    <input id="pImg" type="text" placeholder="https://example.com/image.jpg" 
-                           class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                <div class="col-span-2 space-y-1 p-4 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 hover:border-blue-400 transition-colors">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-image"></i> Product Photo
+                    </label>
+                    <input id="pImgFile" type="file" accept="image/*" 
+                           class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                    <p id="uploadStatus" class="text-[9px] font-bold mt-2 uppercase text-gray-400">Ready for upload</p>
                 </div>
 
-                <div class="space-y-1 col-span-2">
-                    <label class="text-xs font-bold text-gray-500 ml-1">Product Description</label>
-                    <textarea id="pDetail" rows="3" placeholder="Describe the medicine usage, benefits, etc." 
-                              class="w-full p-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"></textarea>
+                <div class="col-span-2 space-y-1">
+                    <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider ml-1">Short Description</label>
+                    <textarea id="pDetail" rows="3" placeholder="Medicine details..." 
+                              class="w-full p-3.5 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"></textarea>
                 </div>
 
-                <button id="addBtn" class="col-span-2 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all transform active:scale-95">
-                    <i class="fas fa-cloud-upload-alt mr-2"></i> Save to Inventory
+                <button id="addBtn" class="col-span-2 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm md:text-base">
+                    <i class="fas fa-cloud-upload-alt"></i> Save to Cloud Inventory
                 </button>
             </div>
         </div>
-
-        <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
-                <i class="fas fa-boxes text-blue-600"></i> Current Inventory
-            </h2>
-            <div id="adminProductList" class="space-y-4 no-scrollbar max-h-[600px] overflow-y-auto">
-                <p class="text-center text-gray-400 py-10">Fetching your inventory...</p>
-            </div>
-        </div>
-
     </div>
 
-    <script type="module" src="script.js"></script>
+    <div class="lg:col-span-5">
+        <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100 h-full max-h-[800px] flex flex-col">
+            <h2 class="text-xl md:text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+                <i class="fas fa-boxes text-blue-600"></i> Stock List
+            </h2>
+            <div id="adminProductList" class="space-y-4 overflow-y-auto pr-2 no-scrollbar flex-grow">
+                <div class="flex flex-col items-center justify-center py-20 text-gray-400">
+                    <i class="fas fa-circle-notch animate-spin text-3xl mb-4"></i>
+                    <p class="text-sm font-medium">Syncing with Ivaniya Database...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module" src="script.js"></script>
 <script>
     function checkAdminAuth() {
         const passField = document.getElementById('adminPass');
         const authOverlay = document.getElementById('adminAuth');
         const errorMsg = document.getElementById('errorMsg');
-        
-        // Dhyaan dein: A aur I Capital hona chahiye
         const correctPassword = "Admin@Ivaniya"; 
 
         if (passField.value === correctPassword) {
-            // hidden class ki jagah seedha style change karein
-            authOverlay.style.display = 'none'; 
+            authOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => authOverlay.style.display = 'none', 300);
             sessionStorage.setItem('isAdmin', 'true');
-            alert("Success! Welcome Admin.");
         } else {
             errorMsg.classList.remove('hidden');
+            passField.classList.add('border-red-500');
             passField.value = "";
-            passField.style.border = "2px solid red";
-            alert("Wrong Password! Please check Capital letters.");
+            // Shake effect
+            passField.parentElement.classList.add('animate-shake');
         }
     }
 
-    // Page refresh hone par check karein
     window.addEventListener('load', () => {
         if (sessionStorage.getItem('isAdmin') === 'true') {
             document.getElementById('adminAuth').style.display = 'none';

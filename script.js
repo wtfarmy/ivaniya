@@ -1,13 +1,16 @@
 // --- FIREBASE CONFIGURATION ---
 const firebaseConfig = {
-  apiKey: "AIzaSyBNy88sYj6Fe3X-HX1qd_Z7gsv5bnzW4UY",
-  authDomain: "ivaniyabiharindia110.firebaseapp.com",
-  projectId: "ivaniyabiharindia110",
-  storageBucket: "ivaniyabiharindia110.firebasestorage.app",
-  messagingSenderId: "105221212925",
-  appId: "1:105221212925:web:125770bd0c7f59ce264c94",
-  measurementId: "G-PZFDPVQQGL"
+    apiKey: "AIzaSyBNy88sYj6Fe3X-HX1qd_Z7gsv5bnzW4UY",
+    authDomain: "ivaniyabiharindia110.firebaseapp.com",
+    projectId: "ivaniyabiharindia110",
+    storageBucket: "ivaniyabiharindia110.firebasestorage.app",
+    messagingSenderId: "105221212925",
+    appId: "1:105221212925:web:125770bd0c7f59ce264c94",
+    measurementId: "G-PZFDPVQQGL"
 };
+
+// --- ImgBB API CONFIG ---
+const IMGBB_API_KEY = "4186ab8ec8387cd72d8b75cbd9e96cfe";
 
 // Import Firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
@@ -43,7 +46,6 @@ const openModal = (p) => {
     modal.classList.add('flex');
 };
 
-// Global function for Close Button (since it's in HTML)
 window.closeModal = function() {
     const modal = document.getElementById('productModal');
     modal.classList.add('hidden');
@@ -66,8 +68,6 @@ if (document.getElementById('productContainer')) {
 
             snapshot.forEach(docSnap => {
                 const p = docSnap.data();
-                
-                // Create Element instead of innerHTML string
                 const card = document.createElement('div');
                 card.className = "min-w-[280px] md:min-w-[320px] bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-300 group flex-shrink-0";
                 
@@ -91,12 +91,10 @@ if (document.getElementById('productContainer')) {
                     </div>
                 `;
 
-                // --- Button Events (Direct Binding) ---
                 card.querySelector('.view-details').onclick = () => openModal(p);
                 card.querySelector('.buy-now').onclick = () => {
                     window.open(`https://wa.me/919508544256?text=Order: ${encodeURIComponent(p.name)}`, '_blank');
                 };
-
                 container.appendChild(card);
             });
         } catch (e) { console.error("Error:", e); }
@@ -108,25 +106,56 @@ if (document.getElementById('productContainer')) {
 const addBtn = document.getElementById('addBtn');
 if (addBtn) {
     addBtn.onclick = async () => {
-        const product = {
-            name: document.getElementById('pName').value,
-            badge: document.getElementById('pBadge').value,
-            price: document.getElementById('pPrice').value,
-            rating: document.getElementById('pRating').value,
-            img: document.getElementById('pImg').value,
-            details: document.getElementById('pDetail').value
-        };
+        const name = document.getElementById('pName').value;
+        const badge = document.getElementById('pBadge').value;
+        const price = document.getElementById('pPrice').value;
+        const rating = document.getElementById('pRating').value;
+        const details = document.getElementById('pDetail').value;
+        const fileInput = document.getElementById('pImgFile'); // Updated ID
 
-        if(!product.name || !product.price) return alert("Name and Price required!");
+        if(!name || !price || !fileInput.files[0]) {
+            return alert("Please fill Name, Price and Select a Photo!");
+        }
 
         try {
-            addBtn.innerText = "Saving...";
+            // UI State Change
+            addBtn.innerText = "Uploading Image...";
             addBtn.disabled = true;
+
+            // 1. Upload to ImgBB
+            const formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+
+            const imgResponse = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                method: "POST",
+                body: formData
+            });
+            const imgData = await imgResponse.json();
+
+            if(!imgData.success) throw new Error("Image Upload Failed");
+
+            const finalImgUrl = imgData.data.url;
+
+            // 2. Prepare Data for Firebase
+            const product = {
+                name: name,
+                badge: badge,
+                price: price,
+                rating: rating,
+                img: finalImgUrl, // Link from ImgBB
+                details: details
+            };
+
+            addBtn.innerText = "Saving Product...";
             await addDoc(prodCol, product);
-            alert("Product Added!");
+            
+            alert("Success! Product Added to Inventory.");
             location.reload();
+
         } catch (e) {
-            alert("Error saving!");
+            console.error("Error:", e);
+            alert("Something went wrong!");
+            addBtn.innerText = "Save to Inventory";
             addBtn.disabled = false;
         }
     };
@@ -142,7 +171,7 @@ if (addBtn) {
             item.className = "flex justify-between items-center p-4 border rounded-2xl bg-white shadow-sm mb-3";
             item.innerHTML = `
                 <div class="flex items-center gap-4">
-                    <img src="${p.img}" class="w-12 h-12 rounded-xl object-cover">
+                    <img src="${p.img}" class="w-12 h-12 rounded-xl object-cover" onerror="this.src='https://via.placeholder.com/50'">
                     <div>
                         <p class="font-bold text-gray-800">${p.name}</p>
                         <p class="text-xs text-gray-500">$${p.price}</p>
@@ -160,8 +189,12 @@ if (addBtn) {
 }
 
 const deleteProd = async (id) => {
-    if(confirm("Delete product?")) {
-        await deleteDoc(doc(db, "products", id));
-        location.reload();
+    if(confirm("Delete product permanently?")) {
+        try {
+            await deleteDoc(doc(db, "products", id));
+            location.reload();
+        } catch (e) {
+            alert("Error deleting product");
+        }
     }
 };
